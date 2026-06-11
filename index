@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>ONB Agenda - Drag & Drop</title>
+<style>
+body {font-family: Arial;background:#f4f6fa;text-align:center;}
+h1 {color:#1f6bdc;}
+.container {max-width:1100px;margin:auto;}
+.timeline {display:flex;justify-content:space-between;margin:40px 0;}
+.slot {width:120px;height:120px;border:2px dashed #ccc;border-radius:20px;display:flex;align-items:center;justify-content:center;background:white;}
+.card-container {display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.card {width:140px;padding:10px;border-radius:15px;cursor:grab;color:white;font-weight:bold;}
+.c1 {background:#1f6bdc;}
+.c2 {background:#f2a100;}
+.c3 {background:#4CAF50;}
+.c4 {background:#c218e8;}
+.c5 {background:#4a4dd3;}
+.c6 {background:#1c78d9;}
+.c7 {background:#f4b400;}
+button {margin-top:20px;padding:12px 20px;border:none;background:#1f6bdc;color:white;font-size:16px;border-radius:10px;cursor:pointer;}
+.success {font-size:24px;color:green;display:none;margin-top:20px;}
+canvas {position:fixed;top:0;left:0;pointer-events:none;}
+</style>
+</head>
+<body>
+<h1>Parcours ONB Agenda</h1>
+<div class="container">
+<div class="timeline" id="timeline">
+<div class="slot" data-step="1"></div>
+<div class="slot" data-step="2"></div>
+<div class="slot" data-step="3"></div>
+<div class="slot" data-step="4"></div>
+<div class="slot" data-step="5"></div>
+<div class="slot" data-step="6"></div>
+<div class="slot" data-step="7"></div>
+</div>
+<div class="card-container" id="cards"></div>
+<button onclick="validate()">✅ Valider</button>
+<div class="success" id="success">🎉 Bravo ! Tu as reconstitué le parcours ! 🎉</div>
+</div>
+<canvas id="canvas"></canvas>
+<script>
+const steps=[
+{id:1,text:"Appeler le client",color:"c1"},
+{id:2,text:"Se présenter",color:"c2"},
+{id:3,text:"Rappeler l’objectif du RDV",color:"c3"},
+{id:4,text:"Procéder au partage d’écran",color:"c4"},
+{id:5,text:"Présenter ClicRDV",color:"c5"},
+{id:6,text:"Paramétrage agenda",color:"c6"},
+{id:7,text:"Conclure l’appel",color:"c7"}
+];
+const container=document.getElementById("cards");
+steps.sort(()=>Math.random()-0.5);
+steps.forEach(step=>{
+const div=document.createElement("div");
+div.className="card "+step.color;
+div.draggable=true;
+div.innerText=step.text;
+div.dataset.id=step.id;
+div.addEventListener("dragstart",e=>dragged=e.target);
+container.appendChild(div);
+});
+let dragged;
+const slots=document.querySelectorAll(".slot");
+slots.forEach(slot=>{
+slot.addEventListener("dragover",e=>e.preventDefault());
+slot.addEventListener("drop",function(){if(!this.firstChild){this.appendChild(dragged);}});
+});
+function validate(){
+slots.forEach(slot=>{
+const card=slot.firstChild;
+if(card){if(card.dataset.id!=slot.dataset.step){container.appendChild(card);}}
+});
+checkWin();}
+function checkWin(){
+let ok=true;
+slots.forEach(slot=>{
+if(!slot.firstChild||slot.firstChild.dataset.id!=slot.dataset.step){ok=false;}
+});
+if(ok){document.getElementById("success").style.display="block";launchConfetti();}}
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+let particles=[];
+function launchConfetti(){
+for(let i=0;i<150;i++){
+particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height/2,size:5+Math.random()*5,speedY:2+Math.random()*3,color:`hsl(${Math.random()*360},100%,50%)`});}
+animate();}
+function animate(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+particles.forEach(p=>{ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);p.y+=p.speedY;if(p.y>canvas.height){p.y=0;}});
+requestAnimationFrame(animate);}
+</script>
+</body>
+</html>
